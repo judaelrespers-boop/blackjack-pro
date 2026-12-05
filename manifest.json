@@ -1,0 +1,18 @@
+{
+  "name": "Blackjack Pro Academia",
+  "short_name": "BJ Pro",
+  "description": "Academia y simulador profesional para aprender a contar cartas en Blackjack.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07130e",
+  "theme_color": "#0b2419",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230b2419'/%3E%3Crect x='24' y='24' width='464' height='464' rx='90' fill='none' stroke='%23d4af37' stroke-width='16'/%3E%3Ctext x='256' y='245' font-family='Georgia,serif' font-size='180' font-weight='bold' fill='%23d4af37' text-anchor='middle'%3E21%3C/text%3E%3Ctext x='256' y='385' font-family='Arial,sans-serif' font-size='120' fill='%23ffffff' text-anchor='middle'%3E%E2%99%A0%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
