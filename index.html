@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b2419" />
-  <title>Blackjack Pro — Academia de Conteo</title>
+  <title>Blackjack Pro — Alejo H. M.</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -45,16 +45,15 @@
       <section id="tab-learn" class="tab-panel">
         <div class="card-box">
           <div class="row-between">
-            <h2>Academia Desde Cero</h2>
-            <span class="bet-advice" id="lessons-progress-text">0 / 5 listas</span>
+            <h2>Academia del Maestro</h2>
+            <span class="bet-advice" id="lessons-progress-text">0 / 6 listas</span>
           </div>
-          <p class="muted">Aprende paso a paso aunque nunca hayas jugado Blackjack.</p>
+          <p class="muted">De principiante total a jugador con ventaja real en casino.</p>
           <div class="shoe-track" style="margin-top:8px;">
             <div class="shoe-fill" id="lessons-progress-bar" style="width:0%"></div>
           </div>
         </div>
 
-        <!-- LECCIÓN 1 -->
         <div class="lesson-card open" data-lesson="1">
           <button class="lesson-header">
             <span><strong>1.</strong> Reglas básicas del Blackjack</span>
@@ -64,46 +63,44 @@
             <p>Tu objetivo es sumar <strong>más puntos que el crupier sin pasarte de 21</strong>.</p>
             <ul class="lesson-list">
               <li><strong>Cartas 2 al 10:</strong> valen su número exacto.</li>
-              <li><strong>J, Q, K:</strong> todas valen <strong>10 puntos</strong>.</li>
-              <li><strong>As (A):</strong> vale <strong>11 o 1</strong> (cambia a 1 si te fueras a pasar de 21).</li>
-              <li><strong>Mano Suave:</strong> tiene un As valiendo 11 (ej. A+6 = 17 suave). <strong>Mano Dura:</strong> no tiene As valiendo 11.</li>
+              <li><strong>J, Q, K:</strong> valen <strong>10 puntos</strong>.</li>
+              <li><strong>As (A):</strong> vale <strong>11 o 1</strong> (cambia a 1 si te pasas de 21).</li>
+              <li><strong>Mano Suave:</strong> tiene As valiendo 11 (ej. A+6 = 17s). <strong>Mano Dura:</strong> sin As en 11.</li>
             </ul>
             <div class="lesson-actions-grid">
               <div><strong>Pedir:</strong> recibes otra carta.</div>
               <div><strong>Plantarse:</strong> te quedas con tus puntos.</div>
-              <div><strong>Doblar:</strong> duplicas tu apuesta y recibes 1 sola carta.</div>
-              <div><strong>Dividir:</strong> si tienes 2 cartas iguales, las separas en 2 manos.</div>
+              <div><strong>Doblar:</strong> duplicas apuesta y recibes 1 carta.</div>
+              <div><strong>Dividir:</strong> separas 2 cartas iguales en 2 manos.</div>
             </div>
             <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="1">Marcar Lección 1 Completada</button>
           </div>
         </div>
 
-        <!-- LECCIÓN 2 -->
         <div class="lesson-card" data-lesson="2">
           <button class="lesson-header">
-            <span><strong>2.</strong> Estrategia Básica en 4 reglas</span>
+            <span><strong>2.</strong> La regla del 10 oculto (Estrategia)</span>
             <span class="lesson-status" id="lstatus-2">Pendiente</span>
           </button>
           <div class="lesson-body">
-            <p>Antes de contar cartas, debes reducir la ventaja del casino al mínimo usando matemática pura:</p>
+            <p>Hay muchas cartas que valen 10 (10, J, Q, K). Por eso un maestro siempre piensa: <strong>"El crupier tiene un 10 tapado"</strong>.</p>
             <ul class="lesson-list">
-              <li><strong>El crupier muestra 2, 3, 4, 5 o 6 (carta débil):</strong> tiene alto riesgo de pasarse. Con <strong>12 a 16</strong> quédate quieto (salvo 12 vs 2 o 3, ahí pide).</li>
-              <li><strong>El crupier muestra 7, 8, 9, 10 o As (carta fuerte):</strong> con <strong>12 a 16</strong> debes <strong>Pedir</strong> hasta llegar a 17+.</li>
-              <li><strong>Con 11:</strong> casi siempre debes <strong>Doblar</strong>.</li>
-              <li><strong>Pares:</strong> divide <strong>siempre 8-8 y As-As</strong>. Nunca dividas <strong>10-10 ni 5-5</strong>.</li>
+              <li><strong>Crupier muestra 2, 3, 4, 5 o 6:</strong> es carta débil (con 10 oculto tendría 12 a 16 y está obligado a pedir y pasarse). Con <strong>12 a 16</strong> plántate (salvo 12 vs 2 o 3).</li>
+              <li><strong>Crupier muestra 7, 8, 9, 10 o As:</strong> asume 17 a 21. Con <strong>12 a 16</strong> debes <strong>Pedir</strong>.</li>
+              <li><strong>Con 11:</strong> dobla casi siempre porque un 10 te da 21.</li>
+              <li><strong>Pares:</strong> divide <strong>siempre 8-8 y As-As</strong>. Nunca dividas 10-10 ni 5-5.</li>
             </ul>
             <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="2">Marcar Lección 2 Completada</button>
           </div>
         </div>
 
-        <!-- LECCIÓN 3 + MINI ENTRENADOR HI-LO -->
         <div class="lesson-card" data-lesson="3">
           <button class="lesson-header">
             <span><strong>3.</strong> Conteo Hi-Lo (+1, 0, -1) y práctica</span>
             <span class="lesson-status" id="lstatus-3">Pendiente</span>
           </button>
           <div class="lesson-body">
-            <p>Cuando salen muchas cartas bajas, en el zapato quedan más <strong>10 y Ases</strong>, lo que te da ventaja a ti. Por eso usamos 3 grupos:</p>
+            <p>Cuando salen muchas cartas bajas, en el zapato quedan más <strong>10 y Ases</strong>, dándote ventaja matemática:</p>
             <div class="hilo-legend">
               <div class="hl-box hl-pos"><strong>+1</strong><span>2, 3, 4, 5, 6</span></div>
               <div class="hl-box hl-neu"><strong>0</strong><span>7, 8, 9</span></div>
@@ -111,7 +108,7 @@
             </div>
             <div class="hilo-trainer-box">
               <div class="row-between">
-                <strong>Práctica Rápida: ¿Cuánto vale esta carta?</strong>
+                <strong>Práctica Rápida: ¿Cuánto vale?</strong>
                 <span class="bet-advice">Racha: <span id="hilo-streak">0</span></span>
               </div>
               <div class="hilo-stage" id="hilo-card-slot"></div>
@@ -126,15 +123,14 @@
           </div>
         </div>
 
-        <!-- LECCIÓN 4 + CALCULADORA TRUE COUNT -->
         <div class="lesson-card" data-lesson="4">
           <button class="lesson-header">
             <span><strong>4.</strong> Running Count vs True Count</span>
             <span class="lesson-status" id="lstatus-4">Pendiente</span>
           </button>
           <div class="lesson-body">
-            <p><strong>Running Count (RC):</strong> es la suma mental que llevas desde que empezó el zapato.</p>
-            <p><strong>True Count (TC):</strong> es el conteo real dividido entre los <strong>mazos que faltan</strong> por salir. ¡Prueba cómo cambia aquí!</p>
+            <p><strong>Running Count (RC):</strong> suma mental desde el inicio del zapato.</p>
+            <p><strong>True Count (TC):</strong> divide el RC entre los <strong>mazos que faltan</strong>. ¡Prueba cómo cambia!</p>
             <div class="tc-playground">
               <div class="row-between">
                 <span class="small">Running Count: <strong id="tc-sim-rc">+6</strong></span>
@@ -158,33 +154,49 @@
           </div>
         </div>
 
-        <!-- LECCIÓN 5 -->
         <div class="lesson-card" data-lesson="5">
           <button class="lesson-header">
-            <span><strong>5.</strong> Cuándo apostar fuerte (Ventaja real)</span>
+            <span><strong>5.</strong> Cómo apostar para ganar</span>
             <span class="lesson-status" id="lstatus-5">Pendiente</span>
           </button>
           <div class="lesson-body">
-            <p>El dinero se gana subiendo tu apuesta solo cuando el <strong>True Count</strong> es positivo:</p>
+            <p>Contar cartas no adivina la siguiente carta: <strong>mide cuándo el zapato paga más</strong> para apostar fuerte ahí:</p>
             <ul class="lesson-list">
-              <li><strong>TC +1 o menos:</strong> apuesta mínima ($25).</li>
-              <li><strong>TC +2:</strong> sube a 2x ($50).</li>
+              <li><strong>TC +1 o menos:</strong> apuesta mínima ($25). Sobrevive sin perder de más.</li>
+              <li><strong>TC +2:</strong> sube a 2x ($50). Ya tienes ventaja.</li>
               <li><strong>TC +3:</strong> sube a 4x ($100).</li>
-              <li><strong>TC +4 o más:</strong> sube a 6x–8x ($150–$200).</li>
+              <li><strong>TC +4 o más:</strong> apuesta máxima 6x–8x ($150–$200).</li>
             </ul>
-            <p class="muted small">Cuando ya domines esto, activa el modo <strong>Conteo</strong> en la Mesa y las <strong>Desviaciones Illustrious 18</strong> en la pestaña Tabla.</p>
             <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="5">Marcar Lección 5 Completada</button>
-            <button class="btn btn-primary btn-full" id="btn-go-table" style="margin-top:8px;">Ir a Practicar a la Mesa</button>
+          </div>
+        </div>
+
+        <div class="lesson-card" data-lesson="6">
+          <button class="lesson-header">
+            <span><strong>6.</strong> Secretos del Casino Real</span>
+            <span class="lesson-status" id="lstatus-6">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <ul class="lesson-list">
+              <li><strong>Cancela parejas (+1 con -1 = 0):</strong> en la mesa real no cuentes cada carta; mira de 2 en 2. Si sale un 5 y una K juntos, ignóralos (suman 0).</li>
+              <li><strong>Mira la bandeja de descartes:</strong> el grosor de las cartas ya jugadas te dice cuántos mazos quedan para calcular el True Count a ojo.</li>
+              <li><strong>Cuida tu banca real:</strong> nunca entres a una mesa sin al menos 50 a 100 veces tu apuesta mínima para aguantar malas rachas normales.</li>
+              <li><strong>Disimula tu conteo:</strong> conversa normal, no muevas los labios y no mires fijo las cartas descartadas.</li>
+              <li><strong>Juega en mesas 3:2:</strong> evita mesas donde el Blackjack pague 6:5, ahí la matemática no perdona.</li>
+            </ul>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="6">Marcar Lección 6 Completada</button>
+            <button class="btn btn-primary btn-full" id="btn-go-table" style="margin-top:8px;">Practicar con El Maestro</button>
           </div>
         </div>
       </section>
 
       <!-- PESTAÑA 2: MESA -->
       <section id="tab-table" class="tab-panel active">
-        <div class="mode-bar">
-          <button class="mode-btn active" data-mode="strategy">Estrategia</button>
+        <div class="mode-bar mode-bar-4">
+          <button class="mode-btn active" data-mode="mentor">Maestro</button>
+          <button class="mode-btn" data-mode="strategy">Estrategia</button>
           <button class="mode-btn" data-mode="counting">Conteo</button>
-          <button class="mode-btn" data-mode="casino">Casino Real</button>
+          <button class="mode-btn" data-mode="casino">Casino</button>
         </div>
 
         <div class="shoe-bar">
@@ -200,8 +212,12 @@
         </div>
 
         <div id="coach-banner" class="coach-banner neutral">
-          Elige tu apuesta y toca <strong>REPARTIR MANO</strong>. Si eres nuevo, entra primero a <strong>Academia</strong> abajo.
+          <span><svg class="svg-icon sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+          <div><strong>El Maestro:</strong> Toca <strong>REPARTIR MANO</strong> y te guiaré en vivo carta por carta como en un casino real.</div>
         </div>
+
+        <!-- TIRA EN VIVO DEL CONTEO (MODO MAESTRO) -->
+        <div id="mentor-strip" class="mentor-strip hidden"></div>
 
         <div class="felt-table">
           <div class="hand-zone dealer-zone">
@@ -213,7 +229,7 @@
           </div>
 
           <div class="table-divider">
-            <span>BLACKJACK PAGA 3:2 • <em id="rules-summary">6M • S17 • DAS</em></span>
+            <span>BLACKJACK PAGA 3:2 • <em id="rules-summary">6M • S17 • DAS</em> • <strong class="author-mark">ALEJO H. M.</strong></span>
           </div>
 
           <div id="player-hands" class="player-hands"></div>
@@ -263,7 +279,7 @@
       <section id="tab-drill" class="tab-panel">
         <div class="card-box">
           <h2>Entrenador de Velocidad Hi-Lo</h2>
-          <p class="muted">Cuenta mentalmente mientras caen las cartas. Aprende a cancelar pares (+1 y -1 = 0).</p>
+          <p class="muted">Cuenta mentalmente mientras caen las cartas. Cancela pares (+1 y -1 = 0).</p>
           <div class="drill-settings">
             <label>Formato
               <select id="drill-pair-mode">
@@ -527,7 +543,7 @@
         <button class="btn btn-gold btn-full" id="btn-refill-bankroll">Recargar Banca ($1,000)</button>
         <button class="btn btn-dark btn-full" id="btn-check-update">Buscar Actualización</button>
       </div>
-      <p class="muted small center" style="margin-top:10px;">Blackjack Pro v1.1.0 • Offline &amp; Auto-actualizable</p>
+      <p class="muted small center" style="margin-top:10px;">Blackjack Pro v1.2.0 • Edición Alejo H. M.</p>
     </div>
   </div>
 
