@@ -10,10 +10,11 @@
 </head>
 <body>
   <div id="app">
-    <!-- BARRA SUPERIOR -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-logo">♠</span>
+        <span class="brand-logo">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2C9 7 4 10.5 4 14.5a4.5 4.5 0 0 0 7.2 3.6L10 22h4l-1.2-3.9A4.5 4.5 0 0 0 20 14.5C20 10.5 15 7 12 2Z" fill="currentColor" stroke="none"/></svg>
+        </span>
         <div>
           <div class="brand-title">BLACKJACK PRO</div>
           <div class="rank-pill" id="rank-badge">Novato</div>
@@ -24,23 +25,161 @@
           <span class="hud-label">BANCA</span>
           <span class="hud-val" id="bankroll-display">$1,000</span>
         </div>
-        <button class="hud-pill count-pill" id="count-hud" title="Toca para mostrar/ocultar">
+        <button class="hud-pill count-pill" id="count-hud" title="Mostrar u ocultar conteo">
           <span class="hud-label">RC / TC</span>
           <span class="hud-val" id="count-display">0 / 0.0</span>
         </button>
-        <button class="icon-btn" id="btn-open-settings" aria-label="Ajustes">⚙️</button>
+        <button class="icon-btn" id="btn-open-settings" aria-label="Ajustes">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 0 1 0 4h-.2c-.7 0-1.3.4-1.4 1Z"/></svg>
+        </button>
       </div>
     </header>
 
-    <!-- BANNER DE ACTUALIZACIÓN -->
     <div id="update-banner" class="update-banner hidden">
-      <span>✨ Nueva versión disponible</span>
-      <button id="btn-reload-app">Actualizar ahora</button>
+      <span>Nueva versión lista para instalar</span>
+      <button id="btn-reload-app">Actualizar</button>
     </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="main-content">
-      <!-- PESTAÑA 1: MESA -->
+      <!-- PESTAÑA 1: ACADEMIA DESDE CERO -->
+      <section id="tab-learn" class="tab-panel">
+        <div class="card-box">
+          <div class="row-between">
+            <h2>Academia Desde Cero</h2>
+            <span class="bet-advice" id="lessons-progress-text">0 / 5 listas</span>
+          </div>
+          <p class="muted">Aprende paso a paso aunque nunca hayas jugado Blackjack.</p>
+          <div class="shoe-track" style="margin-top:8px;">
+            <div class="shoe-fill" id="lessons-progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- LECCIÓN 1 -->
+        <div class="lesson-card open" data-lesson="1">
+          <button class="lesson-header">
+            <span><strong>1.</strong> Reglas básicas del Blackjack</span>
+            <span class="lesson-status" id="lstatus-1">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <p>Tu objetivo es sumar <strong>más puntos que el crupier sin pasarte de 21</strong>.</p>
+            <ul class="lesson-list">
+              <li><strong>Cartas 2 al 10:</strong> valen su número exacto.</li>
+              <li><strong>J, Q, K:</strong> todas valen <strong>10 puntos</strong>.</li>
+              <li><strong>As (A):</strong> vale <strong>11 o 1</strong> (cambia a 1 si te fueras a pasar de 21).</li>
+              <li><strong>Mano Suave:</strong> tiene un As valiendo 11 (ej. A+6 = 17 suave). <strong>Mano Dura:</strong> no tiene As valiendo 11.</li>
+            </ul>
+            <div class="lesson-actions-grid">
+              <div><strong>Pedir:</strong> recibes otra carta.</div>
+              <div><strong>Plantarse:</strong> te quedas con tus puntos.</div>
+              <div><strong>Doblar:</strong> duplicas tu apuesta y recibes 1 sola carta.</div>
+              <div><strong>Dividir:</strong> si tienes 2 cartas iguales, las separas en 2 manos.</div>
+            </div>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="1">Marcar Lección 1 Completada</button>
+          </div>
+        </div>
+
+        <!-- LECCIÓN 2 -->
+        <div class="lesson-card" data-lesson="2">
+          <button class="lesson-header">
+            <span><strong>2.</strong> Estrategia Básica en 4 reglas</span>
+            <span class="lesson-status" id="lstatus-2">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <p>Antes de contar cartas, debes reducir la ventaja del casino al mínimo usando matemática pura:</p>
+            <ul class="lesson-list">
+              <li><strong>El crupier muestra 2, 3, 4, 5 o 6 (carta débil):</strong> tiene alto riesgo de pasarse. Con <strong>12 a 16</strong> quédate quieto (salvo 12 vs 2 o 3, ahí pide).</li>
+              <li><strong>El crupier muestra 7, 8, 9, 10 o As (carta fuerte):</strong> con <strong>12 a 16</strong> debes <strong>Pedir</strong> hasta llegar a 17+.</li>
+              <li><strong>Con 11:</strong> casi siempre debes <strong>Doblar</strong>.</li>
+              <li><strong>Pares:</strong> divide <strong>siempre 8-8 y As-As</strong>. Nunca dividas <strong>10-10 ni 5-5</strong>.</li>
+            </ul>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="2">Marcar Lección 2 Completada</button>
+          </div>
+        </div>
+
+        <!-- LECCIÓN 3 + MINI ENTRENADOR HI-LO -->
+        <div class="lesson-card" data-lesson="3">
+          <button class="lesson-header">
+            <span><strong>3.</strong> Conteo Hi-Lo (+1, 0, -1) y práctica</span>
+            <span class="lesson-status" id="lstatus-3">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <p>Cuando salen muchas cartas bajas, en el zapato quedan más <strong>10 y Ases</strong>, lo que te da ventaja a ti. Por eso usamos 3 grupos:</p>
+            <div class="hilo-legend">
+              <div class="hl-box hl-pos"><strong>+1</strong><span>2, 3, 4, 5, 6</span></div>
+              <div class="hl-box hl-neu"><strong>0</strong><span>7, 8, 9</span></div>
+              <div class="hl-box hl-neg"><strong>-1</strong><span>10, J, Q, K, A</span></div>
+            </div>
+            <div class="hilo-trainer-box">
+              <div class="row-between">
+                <strong>Práctica Rápida: ¿Cuánto vale esta carta?</strong>
+                <span class="bet-advice">Racha: <span id="hilo-streak">0</span></span>
+              </div>
+              <div class="hilo-stage" id="hilo-card-slot"></div>
+              <div id="hilo-feedback" class="muted small center">Toca el valor correcto para memorizarlo</div>
+              <div class="hilo-btns">
+                <button class="btn btn-hit hilo-btn" data-val="1">+1</button>
+                <button class="btn btn-dark hilo-btn" data-val="0">0</button>
+                <button class="btn btn-stand hilo-btn" data-val="-1">-1</button>
+              </div>
+            </div>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="3" style="margin-top:8px;">Marcar Lección 3 Completada</button>
+          </div>
+        </div>
+
+        <!-- LECCIÓN 4 + CALCULADORA TRUE COUNT -->
+        <div class="lesson-card" data-lesson="4">
+          <button class="lesson-header">
+            <span><strong>4.</strong> Running Count vs True Count</span>
+            <span class="lesson-status" id="lstatus-4">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <p><strong>Running Count (RC):</strong> es la suma mental que llevas desde que empezó el zapato.</p>
+            <p><strong>True Count (TC):</strong> es el conteo real dividido entre los <strong>mazos que faltan</strong> por salir. ¡Prueba cómo cambia aquí!</p>
+            <div class="tc-playground">
+              <div class="row-between">
+                <span class="small">Running Count: <strong id="tc-sim-rc">+6</strong></span>
+                <div class="mini-step">
+                  <button class="mini-btn tc-rc-adj" data-d="-2">-2</button>
+                  <button class="mini-btn tc-rc-adj" data-d="2">+2</button>
+                </div>
+              </div>
+              <div class="row-between" style="margin-top:6px;">
+                <span class="small">Mazos restantes: <strong id="tc-sim-decks">3.0</strong></span>
+                <div class="mini-step">
+                  <button class="mini-btn tc-deck-adj" data-d="-0.5">-0.5</button>
+                  <button class="mini-btn tc-deck-adj" data-d="0.5">+0.5</button>
+                </div>
+              </div>
+              <div class="tc-result-pill">
+                True Count: <strong id="tc-sim-result">+2.0</strong> • Apuesta sugerida: <strong id="tc-sim-bet">$50</strong>
+              </div>
+            </div>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="4">Marcar Lección 4 Completada</button>
+          </div>
+        </div>
+
+        <!-- LECCIÓN 5 -->
+        <div class="lesson-card" data-lesson="5">
+          <button class="lesson-header">
+            <span><strong>5.</strong> Cuándo apostar fuerte (Ventaja real)</span>
+            <span class="lesson-status" id="lstatus-5">Pendiente</span>
+          </button>
+          <div class="lesson-body">
+            <p>El dinero se gana subiendo tu apuesta solo cuando el <strong>True Count</strong> es positivo:</p>
+            <ul class="lesson-list">
+              <li><strong>TC +1 o menos:</strong> apuesta mínima ($25).</li>
+              <li><strong>TC +2:</strong> sube a 2x ($50).</li>
+              <li><strong>TC +3:</strong> sube a 4x ($100).</li>
+              <li><strong>TC +4 o más:</strong> sube a 6x–8x ($150–$200).</li>
+            </ul>
+            <p class="muted small">Cuando ya domines esto, activa el modo <strong>Conteo</strong> en la Mesa y las <strong>Desviaciones Illustrious 18</strong> en la pestaña Tabla.</p>
+            <button class="btn btn-gold btn-full btn-complete-lesson" data-lesson="5">Marcar Lección 5 Completada</button>
+            <button class="btn btn-primary btn-full" id="btn-go-table" style="margin-top:8px;">Ir a Practicar a la Mesa</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: MESA -->
       <section id="tab-table" class="tab-panel active">
         <div class="mode-bar">
           <button class="mode-btn active" data-mode="strategy">Estrategia</button>
@@ -50,8 +189,8 @@
 
         <div class="shoe-bar">
           <div class="shoe-info">
-            <span>Zapato: <strong id="cards-left">312</strong> cartas</span>
-            <span>Mazos rest.: <strong id="decks-remaining">6.0</strong></span>
+            <span>Zapato: <strong id="cards-left">312</strong></span>
+            <span>Mazos: <strong id="decks-remaining">6.0</strong></span>
           </div>
           <div class="shoe-track">
             <div class="shoe-fill" id="shoe-fill"></div>
@@ -61,10 +200,9 @@
         </div>
 
         <div id="coach-banner" class="coach-banner neutral">
-          Elige tu apuesta y toca <strong>Repartir</strong> para entrenar.
+          Elige tu apuesta y toca <strong>REPARTIR MANO</strong>. Si eres nuevo, entra primero a <strong>Academia</strong> abajo.
         </div>
 
-        <!-- MESA DE JUEGO -->
         <div class="felt-table">
           <div class="hand-zone dealer-zone">
             <div class="zone-header">
@@ -81,7 +219,6 @@
           <div id="player-hands" class="player-hands"></div>
         </div>
 
-        <!-- SEGURO (INSURANCE) -->
         <div id="insurance-panel" class="insurance-panel hidden">
           <p>El crupier muestra <strong>As</strong>. ¿Quieres tomar <strong>Seguro</strong>?</p>
           <div class="insurance-actions">
@@ -90,7 +227,6 @@
           </div>
         </div>
 
-        <!-- CONTROLES DE APUESTA -->
         <div id="betting-panel" class="controls-panel">
           <div class="bet-status-row">
             <span>Apuesta actual: <strong id="current-bet-display">$25</strong></span>
@@ -106,7 +242,6 @@
           <button class="btn btn-primary btn-full" id="btn-deal">REPARTIR MANO</button>
         </div>
 
-        <!-- CONTROLES DE ACCIÓN -->
         <div id="action-panel" class="controls-panel hidden">
           <div class="action-grid">
             <button class="btn btn-hit" id="btn-hit">Pedir</button>
@@ -116,21 +251,24 @@
           </div>
           <div class="sub-action-row">
             <button class="btn btn-dark" id="btn-surrender">Rendirse</button>
-            <button class="btn btn-gold" id="btn-hint">💡 Ver Pista</button>
+            <button class="btn btn-gold btn-icon-flex" id="btn-hint">
+              <svg class="svg-icon sm" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+              Ver Pista
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- PESTAÑA 2: DRILL DE VELOCIDAD -->
+      <!-- PESTAÑA 3: DRILL DE VELOCIDAD -->
       <section id="tab-drill" class="tab-panel">
         <div class="card-box">
-          <h2>⚡ Entrenador de Velocidad Hi-Lo</h2>
+          <h2>Entrenador de Velocidad Hi-Lo</h2>
           <p class="muted">Cuenta mentalmente mientras caen las cartas. Aprende a cancelar pares (+1 y -1 = 0).</p>
           <div class="drill-settings">
             <label>Formato
               <select id="drill-pair-mode">
                 <option value="1">1 carta a la vez</option>
-                <option value="2" selected>2 cartas (Cancelar pares)</option>
+                <option value="2" selected>2 cartas (Pares)</option>
               </select>
             </label>
             <label>Velocidad
@@ -179,7 +317,7 @@
         <button class="btn btn-primary btn-full" id="btn-start-drill">Iniciar Drill</button>
       </section>
 
-      <!-- PESTAÑA 3: ESTADÍSTICAS -->
+      <!-- PESTAÑA 4: ESTADÍSTICAS -->
       <section id="tab-stats" class="tab-panel">
         <div class="card-box rank-card">
           <div class="rank-top">
@@ -219,7 +357,7 @@
         <div class="card-box">
           <div class="row-between">
             <h3>Desglose de Precisión</h3>
-            <button class="mini-btn gold-outline" id="btn-practice-weaknesses">🎯 Practicar Debilidades</button>
+            <button class="mini-btn gold-outline" id="btn-practice-weaknesses">Practicar Debilidades</button>
           </div>
           <div class="breakdown-list" id="stats-breakdown"></div>
         </div>
@@ -233,16 +371,16 @@
         </div>
       </section>
 
-      <!-- PESTAÑA 4: TABLA Y MAPA DE CALOR -->
+      <!-- PESTAÑA 5: TABLA Y MAPA DE CALOR -->
       <section id="tab-chart" class="tab-panel">
         <div class="card-box">
           <div class="row-between">
-            <h2>📊 Tabla y Mapa de Calor</h2>
+            <h2>Tabla y Mapa de Calor</h2>
           </div>
           <div class="mode-bar" style="margin-top:8px;">
             <button class="mode-btn chart-view-btn active" data-view="strategy">Óptima</button>
-            <button class="mode-btn chart-view-btn" data-view="heatmap">Mi Mapa de Calor</button>
-            <button class="mode-btn chart-view-btn" data-view="i18">Illustrious 18</button>
+            <button class="mode-btn chart-view-btn" data-view="heatmap">Mi Mapa</button>
+            <button class="mode-btn chart-view-btn" data-view="i18">Desviaciones</button>
           </div>
           <div id="chart-type-bar" class="mode-bar" style="margin-top:8px;">
             <button class="mode-btn chart-type-btn active" data-type="hard">Duras</button>
@@ -261,19 +399,35 @@
       </section>
     </main>
 
-    <!-- NAVEGACIÓN INFERIOR -->
+    <!-- NAVEGACIÓN INFERIOR SVG -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="table"><span>🃏</span><small>Mesa</small></button>
-      <button class="nav-btn" data-tab="drill"><span>⚡</span><small>Drill</small></button>
-      <button class="nav-btn" data-tab="stats"><span>📈</span><small>Progreso</small></button>
-      <button class="nav-btn" data-tab="chart"><span>🔥</span><small>Tabla</small></button>
+      <button class="nav-btn" data-tab="learn">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M2 6l10-4 10 4-10 4-10-4Z"/><path d="M6 8v5c0 2.2 2.7 4 6 4s6-1.8 6-4V8"/></svg>
+        <small>Academia</small>
+      </button>
+      <button class="nav-btn active" data-tab="table">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="15" rx="2"/><path d="M9 4V2.5A1.5 1.5 0 0 1 10.5 1h8A1.5 1.5 0 0 1 20 2.5v13A1.5 1.5 0 0 1 18.5 17H15"/></svg>
+        <small>Mesa</small>
+      </button>
+      <button class="nav-btn" data-tab="drill">
+        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <small>Drill</small>
+      </button>
+      <button class="nav-btn" data-tab="stats">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        <small>Progreso</small>
+      </button>
+      <button class="nav-btn" data-tab="chart">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <small>Tabla</small>
+      </button>
     </nav>
   </div>
 
   <!-- MODAL QUIZ DE CONTEO -->
   <div id="quiz-modal" class="modal hidden">
     <div class="modal-card">
-      <h3>🧠 Verificación de Conteo</h3>
+      <h3>Verificación de Conteo</h3>
       <p class="muted">Sin mirar ayudas, ¿cuál es el conteo exacto ahora mismo?</p>
       <div class="quiz-field">
         <label>Running Count (Conteo Corrido)</label>
@@ -304,8 +458,10 @@
   <div id="settings-modal" class="modal hidden">
     <div class="modal-card settings-card">
       <div class="row-between">
-        <h3>⚙️ Reglas y Ajustes</h3>
-        <button class="icon-btn" id="btn-close-settings">✖️</button>
+        <h3>Reglas y Ajustes</h3>
+        <button class="icon-btn" id="btn-close-settings" aria-label="Cerrar">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <div class="settings-list">
         <label>Mazos en el zapato
@@ -368,10 +524,10 @@
         </label>
       </div>
       <div class="settings-actions">
-        <button class="btn btn-gold btn-full" id="btn-refill-bankroll">💵 Recargar Banca ($1,000)</button>
-        <button class="btn btn-dark btn-full" id="btn-check-update">🔄 Buscar Actualización</button>
+        <button class="btn btn-gold btn-full" id="btn-refill-bankroll">Recargar Banca ($1,000)</button>
+        <button class="btn btn-dark btn-full" id="btn-check-update">Buscar Actualización</button>
       </div>
-      <p class="muted small center" style="margin-top:10px;">Blackjack Pro v1.0.0 • 100% Offline &amp; Auto-actualizable</p>
+      <p class="muted small center" style="margin-top:10px;">Blackjack Pro v1.1.0 • Offline &amp; Auto-actualizable</p>
     </div>
   </div>
 
