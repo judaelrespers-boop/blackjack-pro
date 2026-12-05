@@ -1,9 +1,11 @@
 (() => {
   const STORAGE_SETTINGS = 'bjpro_settings_v1';
   const STORAGE_STATS = 'bjpro_stats_v1';
+  const STORAGE_LESSONS = 'bjpro_lessons_v1';
 
   let settings = loadJSON(STORAGE_SETTINGS, BJEngine.DEFAULT_SETTINGS);
   let stats = loadJSON(STORAGE_STATS, BJEngine.DEFAULT_STATS);
+  let completedLessons = loadJSON(STORAGE_LESSONS, {});
 
   let shoe = [];
   let runningCount = 0;
@@ -18,6 +20,13 @@
   let decisionStart = 0;
   let practiceWeaknessMode = false;
 
+  // Academia estado
+  let hiloCard = null;
+  let hiloStreak = 0;
+  let simRC = 6;
+  let simDecks = 3.0;
+
+  // Drill estado
   let drillTimer = null;
   let drillDeck = [];
   let drillIdx = 0;
@@ -28,6 +37,13 @@
   let quizRcGuess = 0;
   let quizTcGuess = 0;
   let audioCtx = null;
+
+  const ICONS = {
+    ok: '<svg class="svg-icon sm" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
+    err: '<svg class="svg-icon sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+    warn: '<svg class="svg-icon sm" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.6L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/></svg>',
+    info: '<svg class="svg-icon sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+  };
 
   function loadJSON(key, fallback) {
     try {
@@ -41,6 +57,7 @@
   function saveState() {
     localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(settings));
     localStorage.setItem(STORAGE_STATS, JSON.stringify(stats));
+    localStorage.setItem(STORAGE_LESSONS, JSON.stringify(completedLessons));
   }
 
   function playTone(type) {
@@ -90,6 +107,9 @@
     initShoe();
     bindEvents();
     syncSettingsUI();
+    renderLessons();
+    nextHiloCard();
+    updateTcSimulator();
     updateHUD();
     renderStats();
     renderChart();
@@ -175,13 +195,14 @@
     $('count-display').textContent = hide ? 'Oculto' : `${runningCount >= 0 ? '+' : ''}${runningCount} / ${trueCount().toFixed(1)}`;
     $('current-bet-display').textContent = `$${currentBet}`;
     const sug = BJEngine.getSuggestedBet(trueCount(), 25);
-    $('bet-advice-pill').textContent = mode === 'strategy' ? 'Modo Estrategia' : (hide ? 'Apuesta según tu TC' : `Sugerido: $${sug}`);
+    $('bet-advice-pill').textContent = mode === 'strategy' ? 'Modo Estrategia' : (hide ? 'Apuesta según TC' : `Sugerido: $${sug}`);
   }
 
   function setCoach(msg, tone = 'neutral') {
     const el = $('coach-banner');
     el.className = `coach-banner ${tone}`;
-    el.innerHTML = msg;
+    const icon = tone === 'good' ? ICONS.ok : tone === 'bad' ? ICONS.err : tone === 'warn' ? ICONS.warn : ICONS.info;
+    el.innerHTML = `<span>${icon}</span><div>${msg}</div>`;
   }
 
   function renderCard(card, hidden = false) {
@@ -206,13 +227,9 @@
       dBox.appendChild(renderCard(c, idx === 1 && !revealDealer));
     });
 
-    if (dealerCards.length === 0) {
-      $('dealer-score').textContent = '—';
-    } else if (revealDealer) {
-      $('dealer-score').textContent = BJEngine.evaluateHand(dealerCards).total;
-    } else {
-      $('dealer-score').textContent = dealerCards[0].val;
-    }
+    if (dealerCards.length === 0) $('dealer-score').textContent = '—';
+    else if (revealDealer) $('dealer-score').textContent = BJEngine.evaluateHand(dealerCards).total;
+    else $('dealer-score').textContent = dealerCards[0].val;
 
     const pWrap = $('player-hands');
     pWrap.innerHTML = '';
@@ -234,16 +251,49 @@
     });
   }
 
+  // ACADEMIA
+  function renderLessons() {
+    let doneCount = 0;
+    for (let i = 1; i <= 5; i++) {
+      const card = document.querySelector(`.lesson-card[data-lesson="${i}"]`);
+      const badge = $(`lstatus-${i}`);
+      const isDone = !!completedLessons[i];
+      if (isDone) doneCount++;
+      card.classList.toggle('done', isDone);
+      badge.textContent = isDone ? 'Completada' : 'Pendiente';
+    }
+    $('lessons-progress-text').textContent = `${doneCount} / 5 listas`;
+    $('lessons-progress-bar').style.width = `${Math.round((doneCount / 5) * 100)}%`;
+  }
+
+  function nextHiloCard() {
+    const miniDeck = BJEngine.createShoe(1);
+    hiloCard = miniDeck[0];
+    const slot = $('hilo-card-slot');
+    slot.innerHTML = '';
+    slot.appendChild(renderCard(hiloCard));
+  }
+
+  function updateTcSimulator() {
+    const tc = simRC / simDecks;
+    const bet = BJEngine.getSuggestedBet(tc, 25);
+    $('tc-sim-rc').textContent = `${simRC >= 0 ? '+' : ''}${simRC}`;
+    $('tc-sim-decks').textContent = simDecks.toFixed(1);
+    $('tc-sim-result').textContent = `${tc >= 0 ? '+' : ''}${tc.toFixed(1)}`;
+    $('tc-sim-bet').textContent = `$${bet}`;
+  }
+
+  // JUEGO
   function startRound() {
     const cutCards = settings.decks * 52 * (1 - settings.penetration);
     if (shoe.length < Math.max(20, cutCards)) {
       initShoe();
-      setCoach('🔄 Carta de corte alcanzada: zapato recién barajado (RC = 0).', 'warn');
+      setCoach('Carta de corte alcanzada: zapato recién barajado (RC = 0).', 'warn');
     }
 
     if (currentBet > stats.bankroll) {
       stats.bankroll = Math.max(stats.bankroll, 1000);
-      setCoach('💵 Banca recargada automáticamente a $1,000 para seguir entrenando.', 'warn');
+      setCoach('Banca recargada automáticamente a $1,000 para seguir entrenando.', 'warn');
     }
 
     if (mode !== 'strategy') {
@@ -252,7 +302,7 @@
       const okBet = (trueCount() < 1.5 && currentBet <= 25) || (trueCount() >= 1.5 && currentBet >= sug * 0.65 && currentBet <= sug * 1.5);
       if (okBet) stats.betOk++;
       else if (mode === 'counting') {
-        setCoach(`⚠️ Apuesta subóptima: con TC ${trueCount().toFixed(1)}, lo ideal era apostar ~$${sug}.`, 'warn');
+        setCoach(`Apuesta subóptima: con TC ${trueCount().toFixed(1)}, lo ideal era apostar ~$${sug}.`, 'warn');
       }
     }
 
@@ -295,7 +345,7 @@
 
     showActionPanel();
     if (mode === 'strategy') {
-      setCoach(practiceWeaknessMode ? '🎯 Repaso de debilidad detectada. Elige la mejor jugada.' : 'Elige la jugada matemáticamente óptima.', 'neutral');
+      setCoach(practiceWeaknessMode ? 'Repaso de debilidad detectada. Elige la mejor jugada.' : 'Elige la jugada matemáticamente óptima.', 'neutral');
     } else {
       setCoach('Juega tu mano y mantén el conteo en mente.', 'neutral');
     }
@@ -322,11 +372,8 @@
     const canSurrender = settings.surrender && h.cards.length === 2 && !h.isSplit;
 
     const opt = BJEngine.getOptimalPlay(h.cards, dealerCards[0], {
-      canDouble,
-      canSplit,
-      canSurrender,
-      h17: settings.h17,
-      das: settings.das,
+      canDouble, canSplit, canSurrender,
+      h17: settings.h17, das: settings.das,
       useDeviations: mode !== 'strategy' && settings.deviations,
       trueCount: trueCount()
     });
@@ -343,14 +390,13 @@
     if (!stats.cells[opt.cellKey]) stats.cells[opt.cellKey] = { ok: 0, total: 0 };
     stats.cells[opt.cellKey].total++;
 
-    const isOk = actionCode === opt.code;
-    if (isOk) {
+    if (actionCode === opt.code) {
       stats.stratOk++;
       if (opt.cat === 'hard') stats.hardOk++;
       if (opt.cat === 'soft') stats.softOk++;
       if (opt.cat === 'pair') stats.pairOk++;
       stats.cells[opt.cellKey].ok++;
-      if (mode !== 'casino') setCoach(`✅ ¡Óptimo! (${opt.label}) — ${opt.reason}`, 'good');
+      if (mode !== 'casino') setCoach(`<strong>Óptimo (${opt.label}):</strong> ${opt.reason}`, 'good');
     } else {
       playTone('error');
       const names = { H: 'Pedir', S: 'Plantarse', D: 'Doblar', P: 'Dividir', R: 'Rendirse' };
@@ -363,7 +409,7 @@
       });
       stats.mistakes = stats.mistakes.slice(0, 15);
       if (mode !== 'casino') {
-        setCoach(`❌ Error: Elegiste <strong>${names[actionCode]}</strong>, pero debías <strong>${opt.label}</strong>. ${opt.reason}`, 'bad');
+        setCoach(`Elegiste <strong>${names[actionCode]}</strong>, pero debías <strong>${opt.label}</strong>. ${opt.reason}`, 'bad');
       }
     }
     saveState();
@@ -377,23 +423,13 @@
     if (actionCode === 'H') {
       h.cards.push(drawCard(true));
       const ev = BJEngine.evaluateHand(h.cards);
-      if (ev.isBust || ev.total === 21) {
-        h.done = true;
-        advanceHand();
-      } else {
-        renderTable(false);
-        showActionPanel();
-      }
+      if (ev.isBust || ev.total === 21) { h.done = true; advanceHand(); }
+      else { renderTable(false); showActionPanel(); }
     } else if (actionCode === 'S') {
-      h.done = true;
-      advanceHand();
+      h.done = true; advanceHand();
     } else if (actionCode === 'D') {
-      stats.bankroll -= h.bet;
-      h.bet *= 2;
-      h.doubled = true;
-      h.cards.push(drawCard(true));
-      h.done = true;
-      advanceHand();
+      stats.bankroll -= h.bet; h.bet *= 2; h.doubled = true;
+      h.cards.push(drawCard(true)); h.done = true; advanceHand();
     } else if (actionCode === 'P') {
       stats.bankroll -= h.bet;
       const secondCard = h.cards.pop();
@@ -401,34 +437,23 @@
       const newHand = { cards: [secondCard, drawCard(true)], bet: h.bet, doubled: false, isSplit: true, done: false, resultText: '' };
       h.cards.push(drawCard(true));
       hands.splice(activeHandIdx + 1, 0, newHand);
-      renderTable(false);
-      showActionPanel();
+      renderTable(false); showActionPanel();
     } else if (actionCode === 'R') {
       stats.bankroll += Math.floor(h.bet / 2);
-      h.resultText = 'Rendido';
-      h.done = true;
-      h.surrendered = true;
+      h.resultText = 'Rendido'; h.done = true; h.surrendered = true;
       advanceHand();
     }
   }
 
   function advanceHand() {
-    while (activeHandIdx < hands.length && hands[activeHandIdx].done) {
-      activeHandIdx++;
-    }
-    if (activeHandIdx < hands.length) {
-      renderTable(false);
-      showActionPanel();
-    } else {
-      finishDealerAndSettle();
-    }
+    while (activeHandIdx < hands.length && hands[activeHandIdx].done) activeHandIdx++;
+    if (activeHandIdx < hands.length) { renderTable(false); showActionPanel(); }
+    else finishDealerAndSettle();
   }
 
   function finishDealerAndSettle() {
     $('action-panel').classList.add('hidden');
-    if (dealerCards[1]) {
-      runningCount += dealerCards[1].hilo;
-    }
+    if (dealerCards[1]) runningCount += dealerCards[1].hilo;
 
     const anyAlive = hands.some((h) => !h.surrendered && !BJEngine.evaluateHand(h.cards).isBust && !BJEngine.evaluateHand(h.cards).isBlackjack);
     if (anyAlive) {
@@ -444,35 +469,16 @@
     let netProfit = 0;
 
     hands.forEach((h) => {
-      if (h.surrendered) {
-        netProfit -= h.bet / 2;
-        return;
-      }
+      if (h.surrendered) { netProfit -= h.bet / 2; return; }
       const pEv = BJEngine.evaluateHand(h.cards);
       const isNaturalBJ = pEv.isBlackjack && !h.isSplit;
 
-      if (pEv.isBust) {
-        h.resultText = `Pasado (${pEv.total})`;
-        netProfit -= h.bet;
-      } else if (isNaturalBJ && !dEv.isBlackjack) {
-        const win = Math.round(h.bet * 2.5);
-        stats.bankroll += win;
-        h.resultText = '¡BLACKJACK!';
-        netProfit += h.bet * 1.5;
-      } else if (dEv.isBlackjack && !isNaturalBJ) {
-        h.resultText = 'Dealer BJ';
-        netProfit -= h.bet;
-      } else if (dEv.isBust || pEv.total > dEv.total) {
-        stats.bankroll += h.bet * 2;
-        h.resultText = `Ganas (${pEv.total})`;
-        netProfit += h.bet;
-      } else if (pEv.total === dEv.total) {
-        stats.bankroll += h.bet;
-        h.resultText = `Empate (${pEv.total})`;
-      } else {
-        h.resultText = `Pierdes (${pEv.total})`;
-        netProfit -= h.bet;
-      }
+      if (pEv.isBust) { h.resultText = `Pasado (${pEv.total})`; netProfit -= h.bet; }
+      else if (isNaturalBJ && !dEv.isBlackjack) { stats.bankroll += Math.round(h.bet * 2.5); h.resultText = 'BLACKJACK'; netProfit += h.bet * 1.5; }
+      else if (dEv.isBlackjack && !isNaturalBJ) { h.resultText = 'Dealer BJ'; netProfit -= h.bet; }
+      else if (dEv.isBust || pEv.total > dEv.total) { stats.bankroll += h.bet * 2; h.resultText = `Ganas (${pEv.total})`; netProfit += h.bet; }
+      else if (pEv.total === dEv.total) { stats.bankroll += h.bet; h.resultText = `Empate (${pEv.total})`; }
+      else { h.resultText = `Pierdes (${pEv.total})`; netProfit -= h.bet; }
     });
 
     if (netProfit > 0) playTone('win');
@@ -487,15 +493,11 @@
     saveState();
 
     $('betting-panel').classList.remove('hidden');
-
-    if (mode !== 'strategy' && roundCounter % settings.quizFreq === 0) {
-      openCountQuiz();
-    }
+    if (mode !== 'strategy' && roundCounter % settings.quizFreq === 0) openCountQuiz();
   }
 
   function openCountQuiz() {
-    quizRcGuess = 0;
-    quizTcGuess = 0;
+    quizRcGuess = 0; quizTcGuess = 0;
     $('quiz-rc-val').textContent = '0';
     $('quiz-tc-val').textContent = '0';
     $('quiz-decks-hint').textContent = decksRemaining().toFixed(1);
@@ -507,8 +509,7 @@
 
   function startDrill() {
     if (drillTimer) {
-      clearInterval(drillTimer);
-      drillTimer = null;
+      clearInterval(drillTimer); drillTimer = null;
       $('btn-start-drill').textContent = 'Iniciar Drill';
       return;
     }
@@ -519,9 +520,7 @@
 
     const fullShoe = BJEngine.createShoe(Math.ceil(total / 52));
     drillDeck = fullShoe.slice(0, total);
-    drillIdx = 0;
-    drillRC = 0;
-    drillGuess = 0;
+    drillIdx = 0; drillRC = 0; drillGuess = 0;
     drillStartMs = performance.now();
 
     $('drill-answer-box').classList.add('hidden');
@@ -531,10 +530,9 @@
 
     const step = () => {
       if (drillIdx >= drillDeck.length) {
-        clearInterval(drillTimer);
-        drillTimer = null;
+        clearInterval(drillTimer); drillTimer = null;
         $('btn-start-drill').textContent = 'Iniciar Drill';
-        $('drill-stage').innerHTML = '<div class="drill-placeholder">¡Serie completada! Ingresa tu conteo abajo.</div>';
+        $('drill-stage').innerHTML = '<div class="drill-placeholder">Serie completada. Ingresa tu conteo abajo.</div>';
         $('drill-answer-box').classList.remove('hidden');
         return;
       }
@@ -542,10 +540,7 @@
       drillIdx += batch.length;
       const stage = $('drill-stage');
       stage.innerHTML = '';
-      batch.forEach((c) => {
-        drillRC += c.hilo;
-        stage.appendChild(renderCard(c));
-      });
+      batch.forEach((c) => { drillRC += c.hilo; stage.appendChild(renderCard(c)); });
       playTone('card');
       $('drill-progress-text').textContent = `${drillIdx} / ${drillDeck.length} cartas`;
       $('drill-bar').style.width = `${Math.round((drillIdx / drillDeck.length) * 100)}%`;
@@ -563,15 +558,13 @@
     $('rank-progress-bar').style.width = `${mastery}%`;
     $('stats-next-rank').textContent = nextRank
       ? `Siguiente rango: ${nextRank.name} (${nextRank.minMastery}% maestría y ${nextRank.minHands} manos — llevas ${stats.handsPlayed})`
-      : '¡Has alcanzado el rango máximo de Maestro MIT!';
+      : 'Has alcanzado el rango máximo de Maestro MIT.';
 
     const pct = (ok, tot) => (tot > 0 ? `${Math.round((ok / tot) * 100)}%` : '0%');
     $('kpi-strategy').textContent = pct(stats.stratOk, stats.stratTotal);
     $('kpi-strategy-sub').textContent = `${stats.stratOk} / ${stats.stratTotal} jugadas`;
-
     $('kpi-counting').textContent = pct(stats.countOk, stats.countTotal);
     $('kpi-counting-sub').textContent = `${stats.countOk} / ${stats.countTotal} exámenes`;
-
     $('kpi-betting').textContent = pct(stats.betOk, stats.betTotal);
     $('kpi-betting-sub').textContent = `${stats.betOk} / ${stats.betTotal} rondas`;
 
@@ -586,18 +579,13 @@
     `;
 
     const mList = $('mistakes-list');
-    if (stats.mistakes.length === 0) {
-      mList.innerHTML = '<div class="muted">Sin errores recientes. ¡Excelente precisión!</div>';
-    } else {
-      mList.innerHTML = stats.mistakes.map((m) => `
-        <div class="mistake-item">
-          <div>
-            <strong>${m.hand}</strong><br/>
-            <span class="muted small">Elegiste ${m.picked} → Correcto: <strong>${m.correct}</strong></span>
+    mList.innerHTML = stats.mistakes.length === 0
+      ? '<div class="muted">Sin errores recientes. Excelente precisión.</div>'
+      : stats.mistakes.map((m) => `
+          <div class="mistake-item">
+            <div><strong>${m.hand}</strong><br/><span class="muted small">Elegiste ${m.picked} → Correcto: <strong>${m.correct}</strong></span></div>
           </div>
-        </div>
-      `).join('');
-    }
+        `).join('');
   }
 
   function renderChart() {
@@ -611,10 +599,7 @@
     if (view === 'i18') {
       container.innerHTML = BJEngine.ILLUSTRIOUS_18.map((d) => `
         <div class="mistake-item">
-          <div>
-            <strong>${d.hand}</strong> <span class="bet-advice">${d.cond}</span><br/>
-            <span class="small" style="color:#86efac;">${d.play}</span> — <span class="muted small">${d.reason}</span>
-          </div>
+          <div><strong>${d.hand}</strong> <span class="bet-advice">${d.cond}</span><br/><span class="small" style="color:#86efac;">${d.play}</span> — <span class="muted small">${d.reason}</span></div>
         </div>
       `).join('');
       return;
@@ -622,19 +607,9 @@
 
     const cols = ['2','3','4','5','6','7','8','9','10','A'];
     let table, rows, prefix;
-    if (type === 'hard') {
-      table = BJEngine.HARD_TABLE;
-      rows = [17,16,15,14,13,12,11,10,9,8];
-      prefix = 'H';
-    } else if (type === 'soft') {
-      table = BJEngine.SOFT_TABLE;
-      rows = [20,19,18,17,16,15,14,13];
-      prefix = 'S';
-    } else {
-      table = BJEngine.PAIR_TABLE;
-      rows = ['A','10','9','8','7','6','5','4','3','2'];
-      prefix = 'P';
-    }
+    if (type === 'hard') { table = BJEngine.HARD_TABLE; rows = [17,16,15,14,13,12,11,10,9,8]; prefix = 'H'; }
+    else if (type === 'soft') { table = BJEngine.SOFT_TABLE; rows = [20,19,18,17,16,15,14,13]; prefix = 'S'; }
+    else { table = BJEngine.PAIR_TABLE; rows = ['A','10','9','8','7','6','5','4','3','2']; prefix = 'P'; }
 
     let html = '<table class="strategy-table"><thead><tr><th>Mano</th>' + cols.map((c) => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
     rows.forEach((r) => {
@@ -649,9 +624,8 @@
           html += `<td class="cell-${cls}">${disp}</td>`;
         } else {
           const stat = stats.cells[cellKey];
-          if (!stat || stat.total === 0) {
-            html += `<td class="hm-none">·</td>`;
-          } else {
+          if (!stat || stat.total === 0) html += `<td class="hm-none">·</td>`;
+          else {
             const p = Math.round((stat.ok / stat.total) * 100);
             const cls = p >= 85 ? 'hm-good' : (p >= 60 ? 'hm-mid' : 'hm-bad');
             html += `<td class="${cls}">${p}%</td>`;
@@ -676,6 +650,55 @@
       });
     });
 
+    // Academia eventos
+    document.querySelectorAll('.lesson-header').forEach((hdr) => {
+      hdr.addEventListener('click', () => {
+        const card = hdr.closest('.lesson-card');
+        card.classList.toggle('open');
+      });
+    });
+
+    document.querySelectorAll('.btn-complete-lesson').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const num = btn.dataset.lesson;
+        completedLessons[num] = true;
+        saveState();
+        renderLessons();
+        playTone('win');
+        const nextCard = document.querySelector(`.lesson-card[data-lesson="${Number(num) + 1}"]`);
+        document.querySelector(`.lesson-card[data-lesson="${num}"]`).classList.remove('open');
+        if (nextCard) nextCard.classList.add('open');
+      });
+    });
+
+    document.querySelectorAll('.hilo-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!hiloCard) return;
+        const guess = parseInt(btn.dataset.val, 10);
+        const fb = $('hilo-feedback');
+        if (guess === hiloCard.hilo) {
+          hiloStreak++;
+          playTone('win');
+          fb.innerHTML = `<span style="color:#86efac;">Correcto: ${hiloCard.rank} vale ${hiloCard.hilo > 0 ? '+1' : hiloCard.hilo}</span>`;
+        } else {
+          hiloStreak = 0;
+          playTone('error');
+          fb.innerHTML = `<span style="color:#fca5a5;">Error: ${hiloCard.rank} vale ${hiloCard.hilo > 0 ? '+1' : hiloCard.hilo}</span>`;
+        }
+        $('hilo-streak').textContent = hiloStreak;
+        setTimeout(nextHiloCard, 480);
+      });
+    });
+
+    document.querySelectorAll('.tc-rc-adj').forEach((b) => {
+      b.addEventListener('click', () => { simRC = Math.max(-16, Math.min(20, simRC + Number(b.dataset.d))); updateTcSimulator(); });
+    });
+    document.querySelectorAll('.tc-deck-adj').forEach((b) => {
+      b.addEventListener('click', () => { simDecks = Math.max(0.5, Math.min(6, simDecks + Number(b.dataset.d))); updateTcSimulator(); });
+    });
+    $('btn-go-table').addEventListener('click', () => document.querySelector('.nav-btn[data-tab="table"]').click());
+
+    // Modos
     document.querySelectorAll('.mode-btn[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (roundActive) return;
@@ -687,31 +710,23 @@
       });
     });
 
-    $('count-hud').addEventListener('click', () => {
-      countHidden = !countHidden;
-      updateHUD();
-    });
+    $('count-hud').addEventListener('click', () => { countHidden = !countHidden; updateHUD(); });
 
     $('btn-reshuffle').addEventListener('click', () => {
       if (roundActive) return;
       initShoe();
-      setCoach('🔄 Zapato barajado manualmente (RC = 0).', 'neutral');
+      setCoach('Zapato barajado manualmente (RC = 0).', 'neutral');
     });
 
     document.querySelectorAll('.chip').forEach((ch) => {
       ch.addEventListener('click', () => {
         playTone('chip');
-        const val = parseInt(ch.dataset.val, 10);
-        currentBet = Math.min(2000, currentBet + val);
+        currentBet = Math.min(2000, currentBet + parseInt(ch.dataset.val, 10));
         updateHUD();
       });
     });
 
-    $('btn-clear-bet').addEventListener('click', () => {
-      currentBet = 5;
-      updateHUD();
-    });
-
+    $('btn-clear-bet').addEventListener('click', () => { currentBet = 5; updateHUD(); });
     $('btn-deal').addEventListener('click', startRound);
 
     $('btn-hit').addEventListener('click', () => handleAction('H'));
@@ -725,12 +740,11 @@
         canDouble: h.cards.length === 2 && (!h.isSplit || settings.das),
         canSplit: h.cards.length === 2 && hands.length < 3 && h.cards[0].val === h.cards[1].val,
         canSurrender: settings.surrender && h.cards.length === 2 && !h.isSplit,
-        h17: settings.h17,
-        das: settings.das,
+        h17: settings.h17, das: settings.das,
         useDeviations: mode !== 'strategy' && settings.deviations,
         trueCount: trueCount()
       });
-      setCoach(`💡 Pista: Lo mejor es <strong>${opt.label}</strong>. ${opt.reason}`, 'warn');
+      setCoach(`Pista: Lo mejor es <strong>${opt.label}</strong>. ${opt.reason}`, 'warn');
     });
 
     const resolveInsurance = (took) => {
@@ -739,56 +753,34 @@
       const shouldTake = tc >= 3;
       const insBet = Math.floor(hands[0].bet / 2);
       if (took) stats.bankroll -= insBet;
+      if (took === shouldTake) setCoach(shouldTake ? 'Bien: con TC ≥ +3 el seguro tiene valor positivo.' : 'Correcto: sin TC ≥ +3 no tomes seguro.', 'good');
+      else setCoach(shouldTake ? 'Con TC ≥ +3 sí convenía tomar seguro.' : 'Error: con TC < +3 nunca tomes seguro.', 'bad');
 
-      if (took === shouldTake) {
-        setCoach(shouldTake ? '✅ ¡Bien! Con TC ≥ +3 tomar seguro tiene valor esperado positivo.' : '✅ Correcto: sin TC ≥ +3 el seguro es mala apuesta.', 'good');
-      } else {
-        setCoach(shouldTake ? '⚠️ Con TC ≥ +3 sí convenía tomar seguro.' : '❌ Error: Con TC < +3 nunca tomes seguro.', 'bad');
-      }
-
-      const dEval = BJEngine.evaluateHand(dealerCards);
-      if (dEval.isBlackjack) {
+      if (BJEngine.evaluateHand(dealerCards).isBlackjack) {
         if (took) stats.bankroll += insBet * 3;
         finishDealerAndSettle();
-      } else {
-        showActionPanel();
-      }
+      } else showActionPanel();
     };
     $('btn-ins-yes').addEventListener('click', () => resolveInsurance(true));
     $('btn-ins-no').addEventListener('click', () => resolveInsurance(false));
 
-    document.querySelectorAll('.q-rc').forEach((b) => {
-      b.addEventListener('click', () => {
-        quizRcGuess += parseInt(b.dataset.delta, 10);
-        $('quiz-rc-val').textContent = quizRcGuess;
-      });
-    });
-    document.querySelectorAll('.q-tc').forEach((b) => {
-      b.addEventListener('click', () => {
-        quizTcGuess += parseInt(b.dataset.delta, 10);
-        $('quiz-tc-val').textContent = quizTcGuess;
-      });
-    });
+    document.querySelectorAll('.q-rc').forEach((b) => b.addEventListener('click', () => { quizRcGuess += parseInt(b.dataset.delta, 10); $('quiz-rc-val').textContent = quizRcGuess; }));
+    document.querySelectorAll('.q-tc').forEach((b) => b.addEventListener('click', () => { quizTcGuess += parseInt(b.dataset.delta, 10); $('quiz-tc-val').textContent = quizTcGuess; }));
     $('btn-submit-quiz').addEventListener('click', () => {
       const btn = $('btn-submit-quiz');
-      if (btn.dataset.done === '1') {
-        $('quiz-modal').classList.add('hidden');
-        return;
-      }
+      if (btn.dataset.done === '1') { $('quiz-modal').classList.add('hidden'); return; }
       const realRC = runningCount;
       const realTC = Math.round(trueCount());
       const okRC = quizRcGuess === realRC;
       const okTC = Math.abs(quizTcGuess - realTC) <= 1;
       stats.countTotal++;
       if (okRC && okTC) stats.countOk++;
-      saveState();
-      renderStats();
-
+      saveState(); renderStats();
       const fb = $('quiz-feedback');
       fb.classList.remove('hidden');
       fb.innerHTML = okRC && okTC
-        ? `✅ <strong>¡Excelente!</strong> RC real: <strong>${realRC}</strong> • TC real: <strong>${trueCount().toFixed(1)}</strong>`
-        : `❌ <strong>Casi:</strong> Dijiste RC ${quizRcGuess} / TC ${quizTcGuess}. El real era <strong>RC ${realRC} / TC ${trueCount().toFixed(1)}</strong>.`;
+        ? `<strong>Excelente:</strong> RC real <strong>${realRC}</strong> • TC real <strong>${trueCount().toFixed(1)}</strong>`
+        : `Dijiste RC ${quizRcGuess} / TC ${quizTcGuess}. El real era <strong>RC ${realRC} / TC ${trueCount().toFixed(1)}</strong>.`;
       if (!okRC || !okTC) playTone('error');
       btn.textContent = 'Seguir Entrenando';
       btn.dataset.done = '1';
@@ -803,66 +795,47 @@
       const secs = Math.max(1, (performance.now() - drillStartMs) / 1000);
       const cps = (drillDeck.length / secs).toFixed(2);
       const ok = drillGuess === drillRC;
-      stats.drillRuns++;
-      stats.countTotal++;
-      if (ok) {
-        stats.countOk++;
-        if (parseFloat(cps) > stats.bestDrillCps) stats.bestDrillCps = parseFloat(cps);
-        playTone('win');
-      } else {
-        playTone('error');
-      }
-      saveState();
-      renderStats();
+      stats.drillRuns++; stats.countTotal++;
+      if (ok) { stats.countOk++; if (parseFloat(cps) > stats.bestDrillCps) stats.bestDrillCps = parseFloat(cps); playTone('win'); }
+      else playTone('error');
+      saveState(); renderStats();
       const box = $('drill-result-box');
       box.classList.remove('hidden');
       box.innerHTML = ok
-        ? `✅ <strong>¡Conteo Perfecto! (${drillRC})</strong><br/><span class="muted">Velocidad real: ${cps} cartas/seg</span>`
-        : `❌ Tu respuesta: <strong>${drillGuess}</strong> • Conteo real: <strong>${drillRC}</strong><br/><span class="muted">Velocidad: ${cps} cartas/seg</span>`;
+        ? `<strong>Conteo Perfecto (${drillRC})</strong><br/><span class="muted">Velocidad real: ${cps} cartas/seg</span>`
+        : `Tu respuesta: <strong>${drillGuess}</strong> • Conteo real: <strong>${drillRC}</strong><br/><span class="muted">Velocidad: ${cps} cartas/seg</span>`;
       $('drill-answer-box').classList.add('hidden');
     });
 
     $('btn-practice-weaknesses').addEventListener('click', () => {
-      practiceWeaknessMode = true;
-      mode = 'strategy';
+      practiceWeaknessMode = true; mode = 'strategy';
       document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'strategy'));
       document.querySelector('.nav-btn[data-tab="table"]').click();
-      setCoach('🎯 Modo Debilidades activo: te repartiremos justo las manos donde más fallas.', 'warn');
+      setCoach('Modo Debilidades activo: te repartiremos justo las manos donde más fallas.', 'warn');
     });
 
     $('btn-reset-stats').addEventListener('click', () => {
       if (confirm('¿Reiniciar todas tus estadísticas y progreso?')) {
         stats = structuredClone(BJEngine.DEFAULT_STATS);
-        saveState();
-        renderStats();
-        renderChart();
-        updateHUD();
+        saveState(); renderStats(); renderChart(); updateHUD();
       }
     });
 
-    document.querySelectorAll('.chart-view-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.chart-view-btn').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active');
-        renderChart();
-      });
-    });
-
-    document.querySelectorAll('.chart-type-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.chart-type-btn').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active');
-        renderChart();
-      });
-    });
+    document.querySelectorAll('.chart-view-btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.chart-view-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); renderChart();
+    }));
+    document.querySelectorAll('.chart-type-btn').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('.chart-type-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active'); renderChart();
+    }));
 
     $('btn-open-settings').addEventListener('click', () => $('settings-modal').classList.remove('hidden'));
     $('btn-close-settings').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
 
     const bindSetting = (id, key, parser) => {
       $(id).addEventListener('change', (e) => {
-        settings[key] = parser(e.target.value);
-        saveState();
+        settings[key] = parser(e.target.value); saveState();
         if (key === 'decks' || key === 'penetration') initShoe();
         updateShoeUI();
       });
@@ -877,21 +850,11 @@
     bindSetting('set-quiz-freq', 'quizFreq', Number);
     bindSetting('set-sound', 'sound', (v) => v === 'true');
 
-    $('btn-refill-bankroll').addEventListener('click', () => {
-      stats.bankroll = 1000;
-      saveState();
-      updateHUD();
-      $('settings-modal').classList.add('hidden');
-    });
-
+    $('btn-refill-bankroll').addEventListener('click', () => { stats.bankroll = 1000; saveState(); updateHUD(); $('settings-modal').classList.add('hidden'); });
     $('btn-check-update').addEventListener('click', async () => {
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) await reg.update();
-      }
+      if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
       location.reload();
     });
-
     $('btn-reload-app').addEventListener('click', () => location.reload());
   }
 
